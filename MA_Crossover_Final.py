@@ -16,6 +16,7 @@ sma_short = int(input('Enter shorter MA here > '))
 sma_long = int(input('Enter long MA here > '))
 
 ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
+stop_loss = float(input('Enter stop loss as % of trade (in decimal form and as negative) > '))
 
 df['ShortSMA'] = df['Close'].rolling(sma_short).mean()
 df['LongSMA'] = df['Close'].rolling(sma_long).mean()
@@ -38,7 +39,7 @@ for i in range(1,len(df)):
     if position != 'none':
         if position == 'short':
             pct_change = entry_price/curr['Close']-1
-            if pct_change <= -0.05: 
+            if pct_change <= stop_loss: 
                 dollar_change = trade_size*pct_change
                 trades.append({
                     'type': 'short',
@@ -56,7 +57,7 @@ for i in range(1,len(df)):
                 entry_price = None
         elif position == 'long':
             pct_change = curr['Close']/entry_price-1
-            if pct_change <= -0.05:
+            if pct_change <= stop_loss:
                 dollar_change = trade_size*pct_change
                 trades.append({
                     'type': 'long',
@@ -115,8 +116,10 @@ trades_df = pd.DataFrame(trades)
 ending_pf_balance = round(portfolio_balance)
 percent_change = round(ending_pf_balance/begining_pf_balance-1,2)
 total_dollar_return = round(trades_df['dollar_change'].sum(),2)
+avg_pct_change = trades_df['pct_change'].mean()
 
-print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
 print(f'Total percent change > {percent_change:.1%}')
+print(f'Average percent change > {avg_pct_change:.1%}')
 print(f'Total dollar returns > {format(total_dollar_return,',')}')
+print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
    
