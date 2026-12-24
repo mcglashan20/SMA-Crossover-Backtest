@@ -1,0 +1,122 @@
+import yfinance as yf
+import pandas as pd
+
+begining_pf_balance = 100000
+
+ticker = input("Enter ticker here > ")
+#next ling pulls the information from yfinance from the specific dates
+df = yf.download(ticker, start='2019-1-1',end='2026-11-30')
+# this next line makes sure that there is 
+df = df['Close'].squeeze().to_frame(name='Close')
+
+df = df.dropna()
+df = df.reset_index()
+
+sma_short = int(input('Enter shorter MA here > '))
+sma_long = int(input('Enter long MA here > '))
+
+ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
+
+df['ShortSMA'] = df['Close'].rolling(sma_short).mean()
+df['LongSMA'] = df['Close'].rolling(sma_long).mean()
+
+position = 'none'
+entry_date = None
+entry_price = None
+trades = []
+portfolio_balance = 100000
+trade_size = portfolio_balance*ts_as_percent_of_pf
+
+
+for i in range(1,len(df)):
+    prev = df.iloc[i-1]
+    curr = df.iloc[i]
+# this establishes the two types of trades and their setus
+    Long_Trade = prev['ShortSMA'] <= prev['LongSMA'] and curr['ShortSMA'] > curr['LongSMA']
+    Short_Trade = prev['ShortSMA'] >= prev['LongSMA'] and curr['ShortSMA'] < curr['LongSMA'] 
+
+    if position != 'none':
+        if position == 'short':
+            pct_change = entry_price/curr['Close']-1
+            if pct_change <= -0.05: 
+                dollar_change = trade_size*pct_change
+                trades.append({
+                    'type': 'short',
+                    'entry_date': entry_date,
+                    'exit_date': curr['Date'],
+                    'entry_price': entry_price,
+                    'exit_price': curr['Close'],
+                    'pct_change': round(pct_change,2),
+                    'dollar_change': round(dollar_change,2)
+                    })
+                portfolio_balance = portfolio_balance+dollar_change
+                trade_size = portfolio_balance*ts_as_percent_of_pf
+                position = 'none'
+                entry_date = None
+                entry_price = None
+        elif position == 'long':
+            pct_change = curr['Close']/entry_price-1
+            if pct_change <= -0.05:
+                dollar_change = trade_size*pct_change
+                trades.append({
+                    'type': 'long',
+                    'entry_date': entry_date,
+                    'exit_date': curr['Date'],
+                    'entry_price': entry_price,
+                    'exit_price': curr['Close'],
+                    'pct_change': round(pct_change,2),
+                    'dollar_change': round(dollar_change,2)
+                })
+                portfolio_balance = portfolio_balance+dollar_change
+                trade_size = portfolio_balance*ts_as_percent_of_pf
+                position = 'none'
+                entry_date = None
+                entry_price = None
+        
+    if Long_Trade:
+        if position == 'short':
+            pct_change = entry_price/curr['Close']-1
+            dollar_change = trade_size*pct_change
+            trades.append({
+                'type': 'short',
+                'entry_date': entry_date,
+                'exit_date': curr['Date'],
+                'entry_price': entry_price,
+                'exit_price': curr['Close'],
+                'pct_change': round(pct_change,2),
+                'dollar_change': round(dollar_change,2)
+            })
+            portfolio_balance = portfolio_balance+dollar_change
+            trade_size = portfolio_balance*ts_as_percent_of_pf
+        position = 'long'
+        entry_date = curr['Date']
+        entry_price = curr['Close']
+
+    elif Short_Trade:
+        if position == 'long':
+            pct_change = curr['Close']/entry_price-1
+            dollar_change = trade_size*pct_change
+            trades.append({
+                'type': 'long',
+                'entry_date': entry_date,
+                'exit_date': curr['Date'],
+                'entry_price': entry_price,
+                'exit_price': curr['Close'],
+                'pct_change': round(pct_change,2),
+                'dollar_change': round(dollar_change,2)
+            })
+            portfolio_balance = portfolio_balance+dollar_change
+            trade_size = portfolio_balance*ts_as_percent_of_pf
+        position = 'short'
+        entry_date = curr['Date']
+        entry_price = curr['Close']
+
+trades_df = pd.DataFrame(trades)
+ending_pf_balance = round(portfolio_balance)
+percent_change = round(ending_pf_balance/begining_pf_balance-1,2)
+total_dollar_return = round(trades_df['dollar_change'].sum(),2)
+
+print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
+print(f'Total percent change > {percent_change:.1%}')
+print(f'Total dollar returns > {format(total_dollar_return,',')}')
+   
