@@ -1,22 +1,19 @@
 import yfinance as yf
 import pandas as pd
 
-begining_pf_balance = 100000
+begining_pf_balance = float(input('Enter begining portfolio size > '))
+ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
+stop_loss = -1*float(input('Enter stop loss as % of trade (in decimal form) > '))
 
 ticker = input("Enter ticker here > ")
 #next ling pulls the information from yfinance from the specific dates
 df = yf.download(ticker, start='2019-1-1',end='2026-11-30')
-# this next line makes sure that there is 
 df = df['Close'].squeeze().to_frame(name='Close')
-
 df = df.dropna()
 df = df.reset_index()
 
 sma_short = int(input('Enter shorter MA here > '))
 sma_long = int(input('Enter long MA here > '))
-
-ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
-stop_loss = -1*float(input('Enter stop loss as % of trade (in decimal form) > '))
 
 df['ShortSMA'] = df['Close'].rolling(sma_short).mean()
 df['LongSMA'] = df['Close'].rolling(sma_long).mean()
@@ -25,9 +22,8 @@ position = 'none'
 entry_date = None
 entry_price = None
 trades = []
-portfolio_balance = 100000
+portfolio_balance = begining_pf_balance
 trade_size = portfolio_balance*ts_as_percent_of_pf
-
 
 for i in range(1,len(df)):
     prev = df.iloc[i-1]
@@ -133,6 +129,3 @@ print(f'Total dollar returns > {format(total_dollar_return,',')}')
 print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
 print(f'Largest $ gain > {format(max_trade,',')}')
 print(f'Largest $ loss > {format(max_loss,',')}')
-
-
-#i wan tto add largest and trade and biggest loss
