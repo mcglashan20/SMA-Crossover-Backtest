@@ -16,7 +16,7 @@ sma_short = int(input('Enter shorter MA here > '))
 sma_long = int(input('Enter long MA here > '))
 
 ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
-stop_loss = float(input('Enter stop loss as % of trade (in decimal form and as negative) > '))
+stop_loss = -1*float(input('Enter stop loss as % of trade (in decimal form) > '))
 
 df['ShortSMA'] = df['Close'].rolling(sma_short).mean()
 df['LongSMA'] = df['Close'].rolling(sma_long).mean()
@@ -114,12 +114,25 @@ for i in range(1,len(df)):
 
 trades_df = pd.DataFrame(trades)
 ending_pf_balance = round(portfolio_balance)
-percent_change = round(ending_pf_balance/begining_pf_balance-1,2)
 total_dollar_return = round(trades_df['dollar_change'].sum(),2)
-avg_pct_change = trades_df['pct_change'].mean()
+max_trade = round(trades_df['dollar_change'].max(),2)
+max_loss = round(trades_df['dollar_change'].min(),2)
 
-print(f'Total percent change > {percent_change:.1%}')
-print(f'Average percent change > {avg_pct_change:.1%}')
+percent_change = ending_pf_balance/begining_pf_balance-1
+avg_pct_change = trades_df['pct_change'].mean()
+max_gain_pct = trades_df['pct_change'].max()
+max_loss_pct = trades_df['pct_change'].min()
+
+print()
+print(f'Total percent gain loss > {percent_change:.1%}')
+print(f'Average percent gain/loss per trade > {avg_pct_change:.1%}')
+print(f'Largest % gain > {max_gain_pct:.1%}')
+print(f'Largest % loss > {max_loss_pct:.1%}')
+print()
 print(f'Total dollar returns > {format(total_dollar_return,',')}')
 print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
-   
+print(f'Largest $ gain > {format(max_trade,',')}')
+print(f'Largest $ loss > {format(max_loss,',')}')
+
+
+#i wan tto add largest and trade and biggest loss
