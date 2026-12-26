@@ -1,11 +1,13 @@
+
 import yfinance as yf
 import pandas as pd
+import matplotlib.pyplot as mtl
 
 begining_pf_balance = float(input('Enter begining portfolio size > '))
 ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
 stop_loss = -1*float(input('Enter stop loss as % of trade (in decimal form) > '))
 
-ticker = input("Enter ticker here > ")
+ticker = input("Enter ticker here > ").upper()
 #next ling pulls the information from yfinance from the specific dates
 df = yf.download(ticker, start='2019-1-1',end='2026-11-30')
 df = df['Close'].squeeze().to_frame(name='Close')
@@ -44,7 +46,8 @@ for i in range(1,len(df)):
                     'entry_price': entry_price,
                     'exit_price': curr['Close'],
                     'pct_change': round(pct_change,2),
-                    'dollar_change': round(dollar_change,2)
+                    'dollar_change': round(dollar_change,2),
+                    'reason': 'stop_loss'
                     })
                 portfolio_balance = portfolio_balance+dollar_change
                 trade_size = portfolio_balance*ts_as_percent_of_pf
@@ -62,7 +65,8 @@ for i in range(1,len(df)):
                     'entry_price': entry_price,
                     'exit_price': curr['Close'],
                     'pct_change': round(pct_change,2),
-                    'dollar_change': round(dollar_change,2)
+                    'dollar_change': round(dollar_change,2),
+                    'reason': 'stop_loss'
                 })
                 portfolio_balance = portfolio_balance+dollar_change
                 trade_size = portfolio_balance*ts_as_percent_of_pf
@@ -81,7 +85,8 @@ for i in range(1,len(df)):
                 'entry_price': entry_price,
                 'exit_price': curr['Close'],
                 'pct_change': round(pct_change,2),
-                'dollar_change': round(dollar_change,2)
+                'dollar_change': round(dollar_change,2),
+                'reason': 'golden_cross'
             })
             portfolio_balance = portfolio_balance+dollar_change
             trade_size = portfolio_balance*ts_as_percent_of_pf
@@ -100,7 +105,8 @@ for i in range(1,len(df)):
                 'entry_price': entry_price,
                 'exit_price': curr['Close'],
                 'pct_change': round(pct_change,2),
-                'dollar_change': round(dollar_change,2)
+                'dollar_change': round(dollar_change,2),
+                'reason': 'death_cross'
             })
             portfolio_balance = portfolio_balance+dollar_change
             trade_size = portfolio_balance*ts_as_percent_of_pf
@@ -129,3 +135,11 @@ print(f'Total dollar returns > {format(total_dollar_return,',')}')
 print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
 print(f'Largest $ gain > {format(max_trade,',')}')
 print(f'Largest $ loss > {format(max_loss,',')}')
+
+plt.figure(figsize=(14,6), layout='constrained')
+plt.plot(df['close'], label=f'{ticker}')
+plt.plot(df['ShortSMA'], label=f'{sma_short}-day MA')
+plt.plot(df['LongSMA'], label=f'{sma_long}-day MA')
+plt.xlabel('Time')
+plt.ylabel('Dollars')
+plt.title('MA Crossover Backtest')
