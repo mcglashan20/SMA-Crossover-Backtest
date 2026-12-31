@@ -1,7 +1,7 @@
 
 import yfinance as yf
 import pandas as pd
-import matplotlib.pyplot as mtl
+import matplotlib.pyplot as plt
 
 begining_pf_balance = float(input('Enter begining portfolio size > '))
 ts_as_percent_of_pf = float(input('Enter trade size as % of portfolio (in decimal form) > '))
@@ -136,10 +136,24 @@ print(f'Ending portfolio balance > {format(ending_pf_balance,',')}')
 print(f'Largest $ gain > {format(max_trade,',')}')
 print(f'Largest $ loss > {format(max_loss,',')}')
 
+stop_losses = trades_df[trades_df['reason'] == 'stop_loss']
+short_entries = trades_df[trades_df['reason'] == 'death_cross']
+long_entries = trades_df[trades_df['reason'] == 'golden_cross']
+
 plt.figure(figsize=(14,6), layout='constrained')
-plt.plot(df['close'], label=f'{ticker}')
-plt.plot(df['ShortSMA'], label=f'{sma_short}-day MA')
-plt.plot(df['LongSMA'], label=f'{sma_long}-day MA')
-plt.xlabel('Time')
+plt.plot(df['Date'], df['Close'], label=f'{ticker}', color='black')
+plt.plot(df['Date'], df['ShortSMA'], label=f'{sma_short}-day MA', color='orange')
+plt.plot(df['Date'], df['LongSMA'], label=f'{sma_long}-day MA', color='green')
+# plots the entry prices for the trades
+plt.scatter(long_entries['exit_date'], long_entries['exit_price'],
+            marker='^', color='green', zorder=5, label='Long Entry', s=100)
+plt.scatter(short_entries['exit_date'], short_entries['exit_price'],
+            marker='v', color='red', zorder=5, label='Short Entry', s=100)
+plt.scatter(stop_losses['exit_date'], stop_losses['exit_price'],
+            marker='X', color='grey', zorder=5, label='Stop Losses', s=100)
+
+plt.xlabel('Date')
 plt.ylabel('Dollars')
 plt.title('MA Crossover Backtest')
+plt.legend()
+plt.show()
